@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Join — Social</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="scaffold">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="brand">Social<span class="accent">.</span><span class="brand-badge">TECH</span></a>
+      <nav class="nav">
+        <a href="login.html" id="nav-login">Log in</a>
+        <a href="index.html" id="nav-feed" class="btn-text">Feed</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main wrap">
+    <div class="auth-card">
+      <h1>// INITIALIZE ACCOUNT</h1>
+      <p class="subtitle">Join the developer network in seconds.</p>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label for="register-name">Display Name</label>
+          <input type="text" id="register-name" name="name" required placeholder="Alex Rivera">
+        </div>
+        <div class="form-group">
+          <label for="register-email">Developer Email</label>
+          <input type="email" id="register-email" name="email" required placeholder="alex@example.com">
+        </div>
+        <div class="form-group">
+          <label for="register-password">Password (min 6 characters)</label>
+          <input type="password" id="register-password" name="password" required placeholder="••••••••">
+        </div>
+        <p id="register-error" hidden style="color: var(--danger); font-size: 0.875rem; margin-bottom: 12px;"></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Create Account ↵</button>
+        </div>
+      </form>
+
+      <div class="auth-switch">
+        Already registered? <a href="login.html">Log in</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Social.</span>
+      <span>Modern Developer Community</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

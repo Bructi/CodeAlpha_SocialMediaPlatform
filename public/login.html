@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in — Social</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="scaffold">
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="brand">Social<span class="accent">.</span><span class="brand-badge">TECH</span></a>
+      <nav class="nav">
+        <a href="register.html" id="nav-register">Join</a>
+        <a href="index.html" id="nav-feed" class="btn-text">Feed</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main wrap">
+    <div class="auth-card">
+      <h1>// ACCESS GATEWAY</h1>
+      <p class="subtitle">Authenticate your session to continue.</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Developer Email</label>
+          <input type="email" id="login-email" name="email" required placeholder="alex@example.com">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Security Key / Password</label>
+          <input type="password" id="login-password" name="password" required placeholder="••••••••">
+        </div>
+        <p id="login-error" class="" hidden style="color: var(--danger); font-size: 0.875rem; margin-bottom: 12px;"></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Authenticate ↵</button>
+        </div>
+      </form>
+
+      <div class="auth-switch">
+        New to the network? <a href="register.html">Initialize account</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Social.</span>
+      <span>Modern Developer Community</span>
+    </div>
+  </footer>
+
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>
