@@ -1,6 +1,7 @@
 <div align="center">
 
 # ⚡ Social. // Developer Community & Networking Platform
+
 **Task 2 — CodeAlpha Full Stack Web Development Internship**
 
 [![Node.js](https://img.shields.io/badge/Node.js-20+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
@@ -24,10 +25,10 @@
 
 The project includes an automated, high-definition 60-second video walkthrough generated with Playwright and Chrome:
 
-- **📹 LinkedIn-Ready MP4:** [`demo-output/Social-App-Showcase.mp4`](demo-output/Social-App-Showcase.mp4) (H.264 / 1280×720 / 60fps)
-- **📹 Native WebM Source:** [`demo-output/Social-App-Showcase.webm`](demo-output/Social-App-Showcase.webm)
-
 > **Walkthrough highlights:** User authentication → Clean light feed navigation → Raycast `Ctrl+K` palette search → Interactive developer poll deployment → Multi-emoji technical reactions & live voting → Profile timeline with GitHub-style 30-day activity heatmap grid.
+
+> **MP4 Video Demo**
+> <video controls src="demo-output/Social-App-Showcase.mp4" title="Title"></video>
 
 ---
 
@@ -36,11 +37,12 @@ The project includes an automated, high-definition 60-second video walkthrough g
 **Social.** is a lightweight, responsive social platform designed specifically for engineers, creators, and product builders. Engineered with clean separation of concerns, native CommonJS modular architecture, and embedded SQLite persistence, it offers a seamless local-first developer experience without heavy external cloud services.
 
 ### ✨ Highlights & Core Features
+
 - **Crisp High-Tech Light Canvas:** Pure `#f8fafc` slate canvas with frosted glass top navigation (`backdrop-filter: blur(16px)`), pure `#ffffff` cards with subtle elevation shadows, crisp hairline borders (`#e2e8f0`), deep `#0f172a` typography, and vibrant `#4f46e5` tech indigo accents.
 - **Raycast Command Palette (`⌘K` / `Ctrl+K`):** Global floating modal for instantaneous keyboard navigation, developer search, profile routing, and quick actions (`public/js/palette.js`).
 - **Rich Markdown & Syntax Highlighting:** Multi-language code syntax highlighting (JS, TS, Python, Rust, Go, SQL, HTML) with formatted blockquotes and a 1-click **"Copy Code"** button (`public/js/markdown.js`).
 - **Interactive Developer Polls:** Real-time single-choice polling with animated percentage progress bars and vote telemetry.
-- **Multi-Emoji Tech Reactions:** Developer reaction bar with counter chips for ⭐ *Star*, 🚀 *Rocket*, 🔥 *Fire*, 💡 *Insight*, and 🐛 *Bug* (`routes/likes.js`).
+- **Multi-Emoji Tech Reactions:** Developer reaction bar with counter chips for ⭐ _Star_, 🚀 _Rocket_, 🔥 _Fire_, 💡 _Insight_, and 🐛 _Bug_ (`routes/likes.js`).
 - **Saved Bookmarks Feed:** 1-click transmission saving and dedicated **"🔖 Saved Bookmarks"** view tab.
 - **Builder Profiles & Activity Telemetry:** Custom tech stack badges (e.g. `TypeScript`, `Node.js`, `Rust`), custom status badges (e.g. `🟢 Shipping v2.4`), and a GitHub-style **30-day activity heatmap grid** (`public/js/profile.js`).
 - **Resilient Avatar Engine:** High-definition curated Unsplash developer portraits paired with an automatic procedural SVG initials fallback engine (`public/js/avatar.js`) to guarantee **zero broken images**.
@@ -61,9 +63,9 @@ The project includes an automated, high-definition 60-second video walkthrough g
 ┌──────────────────────────▼──────────────────────────────────┐
 │                   EXPRESS.JS SERVER                         │
 │   Helmet CSP • CORS • Rate Limiting • Multer Image Uploads  │
-│   ├─ /api/auth          (Register, Login, Me)              │
+│   ├─ /api/auth          (Register, Login, Me)               │
 │   ├─ /api/users         (Profile, Follows, Heatmap, Search) │
-│   ├─ /api/posts         (Feed, Create, Polls, Bookmarks)   │
+│   ├─ /api/posts         (Feed, Create, Polls, Bookmarks)    │
 │   ├─ /api/posts/:id/comments (Threaded Discussions)         │
 │   ├─ /api/posts/:id/like     (Multi-Emoji Reactions)        │
 │   └─ /api/notifications      (Read / Unread Alerts)         │
@@ -75,18 +77,18 @@ The project includes an automated, high-definition 60-second video walkthrough g
 └─────────────────────────────────────────────────────────────┘
 ```
 
-| Component | Technology | Description |
-| :--- | :--- | :--- |
-| **Backend Runtime** | Node.js (v18+) | Fast asynchronous JavaScript runtime |
-| **Server Framework** | Express.js 4.x | RESTful API routes & static client delivery |
-| **Database** | SQLite (`social.db`) | Fast, file-based embedded SQL engine |
-| **Authentication** | JWT (`jsonwebtoken`) + `bcryptjs` | Secure Bearer token authentication & salted password hashing |
-| **Security Layer** | `helmet` + `express-rate-limit` + `cors` | Strict CSP headers, brute-force protection, origin controls |
-| **Asset Pipeline** | `multer` | Disk-buffered uploads for post media & user avatars |
-| **Frontend UI** | Vanilla HTML5 / CSS3 / ES Modules | Zero-build-step, zero-framework runtime performance |
-| **Design System** | Linear / Stripe Light Mode | Frosted glass headers, subtle elevation, responsive grid |
-| **Demo Recorder** | Playwright + FFmpeg | Automated headless browser recording script (`record-demo.cjs`) |
-| **Typography** | `Inter` + `JetBrains Mono` | Crisp display hierarchy and monospace technical metadata |
+| Component            | Technology                               | Description                                                     |
+| :------------------- | :--------------------------------------- | :-------------------------------------------------------------- |
+| **Backend Runtime**  | Node.js (v18+)                           | Fast asynchronous JavaScript runtime                            |
+| **Server Framework** | Express.js 4.x                           | RESTful API routes & static client delivery                     |
+| **Database**         | SQLite (`social.db`)                     | Fast, file-based embedded SQL engine                            |
+| **Authentication**   | JWT (`jsonwebtoken`) + `bcryptjs`        | Secure Bearer token authentication & salted password hashing    |
+| **Security Layer**   | `helmet` + `express-rate-limit` + `cors` | Strict CSP headers, brute-force protection, origin controls     |
+| **Asset Pipeline**   | `multer`                                 | Disk-buffered uploads for post media & user avatars             |
+| **Frontend UI**      | Vanilla HTML5 / CSS3 / ES Modules        | Zero-build-step, zero-framework runtime performance             |
+| **Design System**    | Linear / Stripe Light Mode               | Frosted glass headers, subtle elevation, responsive grid        |
+| **Demo Recorder**    | Playwright + FFmpeg                      | Automated headless browser recording script (`record-demo.cjs`) |
+| **Typography**       | `Inter` + `JetBrains Mono`               | Crisp display hierarchy and monospace technical metadata        |
 
 ---
 
@@ -110,11 +112,16 @@ Curated from **Linear Light Mode**, **Stripe Docs**, and **Apple Developer** UI 
 ## 🚀 Quick Start
 
 ### 1. Prerequisites
+
 - **Node.js** v18.0.0 or higher
 - **npm** or **pnpm**
 
 ### 2. Clone & Install
+
 ```bash
+# Cone from Github
+git clone https://github.com/Bructi/CodeAlpha_SocialMediaPlatform.git
+
 # Navigate to the project directory
 cd CodeAlpha_SocialMediaPlatform
 
@@ -123,7 +130,9 @@ npm install
 ```
 
 ### 3. Environment Configuration
+
 A default `.env` is included in the project root:
+
 ```env
 PORT=3000
 JWT_SECRET=replace-this-with-a-strong-random-secret-in-production
@@ -132,12 +141,15 @@ FRONTEND_ORIGIN=http://localhost:3000
 ```
 
 ### 4. Seed the Database
+
 Populate the database with pre-configured developer profiles, posts, comments, polls, and follow relationships:
+
 ```bash
 npm run seed
 ```
 
 ### 5. Launch Application
+
 ```bash
 # Development mode (with live Nodemon hot-reload)
 npm run dev
@@ -150,6 +162,7 @@ Open your browser and navigate to:
 👉 **`http://localhost:3000`**
 
 ### 6. Record Demo Video (Optional)
+
 ```bash
 # Rehearse the automated flow
 node record-demo.cjs --rehearse
@@ -164,67 +177,72 @@ node record-demo.cjs
 
 All seed accounts share the same default password: **`password123`**
 
-| Name | Role | Email | Password |
-| :--- | :--- | :--- | :--- |
-| **Alex Rivera** | Design Lead & Systems Architect | `alex@example.com` | `password123` |
-| **Sam Chen** | Distributed Systems Engineer | `sam@example.com` | `password123` |
-| **Jordan Lee** | Creative Technologist & Shader Artist | `jordan@example.com` | `password123` |
-| **Taylor Kim** | Product Engineer & Tooling Advocate | `taylor@example.com` | `password123` |
+| Name            | Role                                  | Email                | Password      |
+| :-------------- | :------------------------------------ | :------------------- | :------------ |
+| **Alex Rivera** | Design Lead & Systems Architect       | `alex@example.com`   | `password123` |
+| **Sam Chen**    | Distributed Systems Engineer          | `sam@example.com`    | `password123` |
+| **Jordan Lee**  | Creative Technologist & Shader Artist | `jordan@example.com` | `password123` |
+| **Taylor Kim**  | Product Engineer & Tooling Advocate   | `taylor@example.com` | `password123` |
 
-*(You can also click **"Join"** on the top navigation bar to create a new profile with an auto-assigned developer avatar).*
+_(You can also click **"Join"** on the top navigation bar to create a new profile with an auto-assigned developer avatar)._
 
 ---
 
 ## 📡 API Endpoints
 
 ### 🔐 Authentication (`/api/auth`)
-| Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :---: |
-| `POST` | `/api/auth/register` | Register new user (name, email, password) | No |
-| `POST` | `/api/auth/login` | Authenticate with email & password | No |
-| `GET` | `/api/auth/me` | Fetch authenticated user context | Yes |
+
+| Method | Endpoint             | Description                               | Auth Required |
+| :----- | :------------------- | :---------------------------------------- | :-----------: |
+| `POST` | `/api/auth/register` | Register new user (name, email, password) |      No       |
+| `POST` | `/api/auth/login`    | Authenticate with email & password        |      No       |
+| `GET`  | `/api/auth/me`       | Fetch authenticated user context          |      Yes      |
 
 ### 👤 Users & Social Graph (`/api/users`)
-| Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :---: |
-| `GET` | `/api/users/:id` | Get public profile details | No |
-| `GET` | `/api/users/me/profile` | Get logged-in user profile details | Yes |
-| `PATCH` | `/api/users/me/bio` | Update user bio | Yes |
-| `POST` | `/api/users/me/avatar` | Upload profile avatar (max 2MB) | Yes |
-| `GET` | `/api/users/search?q={query}` | Search users by name or email | Yes |
-| `POST` | `/api/users/:id/follow` | Follow a user | Yes |
-| `DELETE` | `/api/users/:id/follow` | Unfollow a user | Yes |
-| `GET` | `/api/users/:id/followers` | List followers of user | No |
-| `GET` | `/api/users/:id/following` | List users followed by user | No |
-| `GET` | `/api/users/:id/follow-status` | Check follow relationship status | Yes |
+
+| Method   | Endpoint                       | Description                        | Auth Required |
+| :------- | :----------------------------- | :--------------------------------- | :-----------: |
+| `GET`    | `/api/users/:id`               | Get public profile details         |      No       |
+| `GET`    | `/api/users/me/profile`        | Get logged-in user profile details |      Yes      |
+| `PATCH`  | `/api/users/me/bio`            | Update user bio                    |      Yes      |
+| `POST`   | `/api/users/me/avatar`         | Upload profile avatar (max 2MB)    |      Yes      |
+| `GET`    | `/api/users/search?q={query}`  | Search users by name or email      |      Yes      |
+| `POST`   | `/api/users/:id/follow`        | Follow a user                      |      Yes      |
+| `DELETE` | `/api/users/:id/follow`        | Unfollow a user                    |      Yes      |
+| `GET`    | `/api/users/:id/followers`     | List followers of user             |      No       |
+| `GET`    | `/api/users/:id/following`     | List users followed by user        |      No       |
+| `GET`    | `/api/users/:id/follow-status` | Check follow relationship status   |      Yes      |
 
 ### 📝 Posts, Polls & Feeds (`/api/posts`)
-| Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :---: |
-| `GET` | `/api/posts/feed` | Feed of followed users' posts + own posts | Yes |
-| `POST` | `/api/posts` | Create new post (supports optional image & poll) | Yes |
-| `GET` | `/api/posts/:id` | Fetch specific post by ID | No |
-| `GET` | `/api/posts/user/:userId` | Get all posts created by a specific user | No |
-| `DELETE` | `/api/posts/:id` | Delete own post | Yes |
-| `POST` | `/api/posts/:id/vote` | Cast vote on an interactive post poll | Yes |
-| `POST` | `/api/posts/:id/bookmark` | Bookmark / Save a transmission | Yes |
+
+| Method   | Endpoint                  | Description                                      | Auth Required |
+| :------- | :------------------------ | :----------------------------------------------- | :-----------: |
+| `GET`    | `/api/posts/feed`         | Feed of followed users' posts + own posts        |      Yes      |
+| `POST`   | `/api/posts`              | Create new post (supports optional image & poll) |      Yes      |
+| `GET`    | `/api/posts/:id`          | Fetch specific post by ID                        |      No       |
+| `GET`    | `/api/posts/user/:userId` | Get all posts created by a specific user         |      No       |
+| `DELETE` | `/api/posts/:id`          | Delete own post                                  |      Yes      |
+| `POST`   | `/api/posts/:id/vote`     | Cast vote on an interactive post poll            |      Yes      |
+| `POST`   | `/api/posts/:id/bookmark` | Bookmark / Save a transmission                   |      Yes      |
 
 ### 💬 Comments & Reactions
-| Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :---: |
-| `GET` | `/api/posts/:postId/comments` | List all comments on a post | No |
-| `POST` | `/api/posts/:postId/comments` | Add comment to a post | Yes |
-| `DELETE` | `/api/comments/:id` | Remove own comment | Yes |
-| `POST` | `/api/posts/:postId/like` | Toggle reaction (`star`, `rocket`, `fire`, `insight`, `bug`) | Yes |
-| `GET` | `/api/posts/:postId/like/status` | Query reaction summary & counts | Yes |
+
+| Method   | Endpoint                         | Description                                                  | Auth Required |
+| :------- | :------------------------------- | :----------------------------------------------------------- | :-----------: |
+| `GET`    | `/api/posts/:postId/comments`    | List all comments on a post                                  |      No       |
+| `POST`   | `/api/posts/:postId/comments`    | Add comment to a post                                        |      Yes      |
+| `DELETE` | `/api/comments/:id`              | Remove own comment                                           |      Yes      |
+| `POST`   | `/api/posts/:postId/like`        | Toggle reaction (`star`, `rocket`, `fire`, `insight`, `bug`) |      Yes      |
+| `GET`    | `/api/posts/:postId/like/status` | Query reaction summary & counts                              |      Yes      |
 
 ### 🔔 Notifications & Health
-| Method | Endpoint | Description | Auth Required |
-| :--- | :--- | :--- | :---: |
-| `GET` | `/api/notifications` | Fetch user notification feed | Yes |
-| `GET` | `/api/notifications/unread-count` | Get count of unread notifications | Yes |
-| `PATCH` | `/api/notifications/:id/read` | Mark notification as read | Yes |
-| `GET` | `/api/health` | Service health status check | No |
+
+| Method  | Endpoint                          | Description                       | Auth Required |
+| :------ | :-------------------------------- | :-------------------------------- | :-----------: |
+| `GET`   | `/api/notifications`              | Fetch user notification feed      |      Yes      |
+| `GET`   | `/api/notifications/unread-count` | Get count of unread notifications |      Yes      |
+| `PATCH` | `/api/notifications/:id/read`     | Mark notification as read         |      Yes      |
+| `GET`   | `/api/health`                     | Service health status check       |      No       |
 
 ---
 

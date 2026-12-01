@@ -6,8 +6,5 @@ node_modules/
 .DS_Store
 npm-debug.log*
 package-lock.json
-.antigravity
 code.bat
-demo-output/
-demo_output/
-record-demo.cjs
+docs/
