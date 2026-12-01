@@ -1,12 +1,25 @@
 const bcrypt = require('bcryptjs');
 const db = require('./config/db');
 
-async function seedDatabase() {
+async function seedDatabase(options = {}) {
+  const { reset = false } = options;
   const userCount = db.prepare('SELECT COUNT(*) AS c FROM users').get().c;
 
-  // Only seed when the database is empty
-  if (userCount > 0) {
+  if (userCount > 0 && !reset) {
     return;
+  }
+
+  if (reset) {
+    db.exec(`
+      DELETE FROM poll_votes;
+      DELETE FROM bookmarks;
+      DELETE FROM notifications;
+      DELETE FROM post_likes;
+      DELETE FROM followers;
+      DELETE FROM comments;
+      DELETE FROM posts;
+      DELETE FROM users;
+    `);
   }
 
   const salt = await bcrypt.genSalt(10);
@@ -18,68 +31,92 @@ async function seedDatabase() {
 
   const users = [
     insertUser.run(
-      'Alex Rivera',
-      'alex@example.com',
+      'Aarav Sharma',
+      'aarav@baithak.in',
       hash,
-      'Design lead & systems architect. Obsessed with micro-interactions, type systems, and human-first software.',
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&h=256&q=80',
-      'TypeScript, React, Next.js, Figma, TailwindCSS, WebGL',
-      '🟢 Shipping v2.4 // Design Systems'
+      'Full-stack builder from Bengaluru. Crafting fast web apps, sipping masala chai by the window, and mentoring indie devs.',
+      'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=256&h=256&q=80',
+      'TypeScript, Node.js, React, SQLite, Tailwind, UPI APIs',
+      '☕ Adrak chai & shipping v2.0'
     ),
     insertUser.run(
-      'Sam Chen',
-      'sam@example.com',
+      'Priya Nair',
+      'priya@baithak.in',
       hash,
-      'Distributed systems engineer. Writing Rust and Go. Keyboards, terminal dotfiles, and open protocols.',
+      'Product Designer in Kochi. Obsessed with warm Indian colour palettes, accessible typography, and Carnatic lo-fi beats.',
+      'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=256&h=256&q=80',
+      'Figma, Design Systems, CSS, Framer, Accessibility',
+      '🌅 Designing golden-hour UI'
+    ),
+    insertUser.run(
+      'Rohan Deshmukh',
+      'rohan@baithak.in',
+      hash,
+      'Systems & backend engineer from Pune. Writing Rust & Go, tweaking Neovim dotfiles, and brewing strong South Indian filter coffee.',
       'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=256&h=256&q=80',
-      'Go, Rust, Docker, Kubernetes, PostgreSQL, SQLite, Redis',
-      '⚡ Benchmarking async Rust runtime'
+      'Go, Rust, PostgreSQL, Redis, Docker, Linux',
+      '⚡ Optimizing SQLite batch queries'
     ),
     insertUser.run(
-      'Jordan Lee',
-      'jordan@example.com',
+      'Ananya Verma',
+      'ananya@baithak.in',
       hash,
-      'Creative technologist, shader enthusiast, and generative artist. Exploring AI-augmented workflows.',
-      'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=256&h=256&q=80',
-      'Three.js, GLSL, WebGPU, Python, PyTorch, Canvas API',
-      '🎨 Shaders & generative UI prototypes'
+      'Creative technologist & writer in Jaipur. Mixing generative art, storytelling, and cozy evening journaling.',
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=256&h=256&q=80',
+      'Three.js, Canvas API, Python, Markdown, WebGL',
+      '✨ Sketching by the sunset window'
     ),
     insertUser.run(
-      'Taylor Kim',
-      'taylor@example.com',
+      'Kabir Malhotra',
+      'kabir@baithak.in',
       hash,
-      'Product engineer & developer tooling advocate. Building high-leverage workflows for builders.',
+      'Indie founder from Gurugram. Building tools for Indian creators, open-source communities, and weekend hackathons.',
       'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=256&h=256&q=80',
-      'Node.js, Express, Vitest, CI/CD, GraphQL, Electron',
-      '🔍 Reviewing PRs & developer tooling'
+      'Next.js, Express, Playwright, Growth, Product',
+      '🚀 Hosting Friday Baithak'
     ),
   ];
 
   const userIds = users.map(u => u.lastInsertRowid);
 
   const insertPost = db.prepare(
-    'INSERT INTO posts (user_id, content, image_url) VALUES (?, ?, ?)'
+    'INSERT INTO posts (user_id, content, image_url, poll_data) VALUES (?, ?, ?, ?)'
   );
+
+  const samplePoll = JSON.stringify({
+    question: 'Evening coding session — what is in your cup right now?',
+    options: ['Adrak Masala Chai ☕', 'South Indian Filter Kaapi 🤎', 'Nimbu Pani / Cold Brew 🍋'],
+  });
 
   const posts = [
     insertPost.run(
       userIds[0],
-      'Just shipped a new design system. Feels good to see it come together.',
+      'Shaam ki chai, khuli khidki, aur clean code — nothing beats golden hour in Bengaluru! Just shipped our batched feed API so zero N+1 queries hit SQLite.\n\n```js\nconst feed = enrichPosts(posts, req.user.id);\n// 10x faster, bilkul makkhan!\n```',
+      '',
       ''
     ),
     insertPost.run(
       userIds[1],
-      'Late night debugging session. The bug was a missing semicolon. Of course it was.',
+      'Replaced cold grey dashboards with warm parchment, kesar-saffron accents, and twilight indigo headers. Indian software deserves warmth and soul, not sterile templates. ✨',
+      '/assets/sunset-window.jpg',
       ''
     ),
     insertPost.run(
       userIds[2],
-      'New sketchbook page. Trying to draw with my non-dominant hand today.',
-      ''
+      'Quick poll for the Baithak crew before tonight’s sprint 👇',
+      '',
+      samplePoll
     ),
     insertPost.run(
       userIds[3],
-      'Typography tip: line length matters. Keep it under 80 characters for readability.',
+      'Jaipur rooftops at 6:15 PM feel like a painting. Wrote 3 pages in my notebook before opening the laptop — best way to clear mental cache.',
+      '',
+      ''
+    ),
+    insertPost.run(
+      userIds[4],
+      'Reminder for every student & indie builder: ship small, share openly, and help one junior dev this week. Swagat hai sabka Baithak pe! 🙏',
+      '',
       ''
     ),
   ];
@@ -90,38 +127,50 @@ async function seedDatabase() {
     'INSERT INTO comments (post_id, user_id, content) VALUES (?, ?, ?)'
   );
 
-  insertComment.run(postIds[0], userIds[1], 'Looks great! Love the direction.');
-  insertComment.run(postIds[1], userIds[0], 'We have all been there. ☕');
-  insertComment.run(postIds[2], userIds[3], 'This is beautiful. Keep going.');
-  insertComment.run(postIds[3], userIds[1], 'Such a simple rule, so often ignored.');
+  insertComment.run(postIds[0], userIds[2], 'Bilkul makkhan! Batching IN-queries in SQLite is underrated.');
+  insertComment.run(postIds[0], userIds[1], 'Chai + clean architecture = Sukoon ☕');
+  insertComment.run(postIds[1], userIds[0], 'This golden-hour palette feels like home. Kamaal kar diya!');
+  insertComment.run(postIds[3], userIds[4], 'Analog notebook before code is the real superpower.');
 
   // Follow relationships
   const insertFollow = db.prepare(
     'INSERT OR IGNORE INTO followers (follower_id, following_id) VALUES (?, ?)'
   );
-  insertFollow.run(userIds[0], userIds[1]); // Alex follows Sam
-  insertFollow.run(userIds[0], userIds[2]); // Alex follows Jordan
-  insertFollow.run(userIds[1], userIds[3]); // Sam follows Taylor
-  insertFollow.run(userIds[2], userIds[0]); // Jordan follows Alex
-  insertFollow.run(userIds[3], userIds[0]); // Taylor follows Alex
+  insertFollow.run(userIds[0], userIds[1]);
+  insertFollow.run(userIds[0], userIds[2]);
+  insertFollow.run(userIds[0], userIds[3]);
+  insertFollow.run(userIds[1], userIds[0]);
+  insertFollow.run(userIds[1], userIds[3]);
+  insertFollow.run(userIds[2], userIds[0]);
+  insertFollow.run(userIds[3], userIds[1]);
+  insertFollow.run(userIds[4], userIds[0]);
 
-  // Likes
+  // Reactions
   const insertLike = db.prepare(
-    'INSERT OR IGNORE INTO post_likes (user_id, post_id) VALUES (?, ?)'
+    'INSERT OR IGNORE INTO post_likes (user_id, post_id, reaction_type) VALUES (?, ?, ?)'
   );
-  insertLike.run(userIds[1], postIds[0]); // Sam likes Alex's post
-  insertLike.run(userIds[2], postIds[0]); // Jordan likes Alex's post
-  insertLike.run(userIds[0], postIds[1]); // Alex likes Sam's post
-  insertLike.run(userIds[3], postIds[3]); // Taylor likes Taylor's own post
+  insertLike.run(userIds[1], postIds[0], 'fire');
+  insertLike.run(userIds[2], postIds[0], 'rocket');
+  insertLike.run(userIds[3], postIds[0], 'star');
+  insertLike.run(userIds[0], postIds[1], 'star');
+  insertLike.run(userIds[3], postIds[1], 'insight');
+  insertLike.run(userIds[0], postIds[3], 'star');
 
-  console.log('Database seeded successfully.');
+  // Initial poll vote
+  const insertVote = db.prepare(
+    'INSERT OR IGNORE INTO poll_votes (post_id, user_id, option_index) VALUES (?, ?, ?)'
+  );
+  insertVote.run(postIds[2], userIds[0], 0);
+  insertVote.run(postIds[2], userIds[2], 1);
+
+  console.log('Baithak Indian seed data loaded successfully.');
 }
 
 module.exports = { seedDatabase };
 
-// Run seed when executed directly
 if (require.main === module) {
-  seedDatabase().catch(err => {
+  const reset = process.argv.includes('--reset');
+  seedDatabase({ reset }).catch(err => {
     console.error('Seed error:', err.message);
     process.exit(1);
   });

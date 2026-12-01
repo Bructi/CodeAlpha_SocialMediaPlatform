@@ -8,17 +8,17 @@ let selectedIndex = 0;
 let currentItems = [];
 
 const DEFAULT_COMMANDS = [
-  { icon: '⚡', label: 'Go to Transmissions Feed', action: () => window.location.href = 'index.html' },
+  { icon: '🌅', label: 'Go to Sabka Feed', action: () => window.location.href = 'index.html' },
   { icon: '👤', label: 'View Your Profile', action: () => {
     const user = api.getCurrentUser();
     if (user) window.location.href = `profile.html?id=${user.id}`;
     else window.location.href = 'login.html';
   }},
-  { icon: '🔖', label: 'View Saved Bookmarks', action: () => {
+  { icon: '🔖', label: 'View Saved Posts', action: () => {
     if (window.switchFeedTab) window.switchFeedTab('saved');
     else window.location.href = 'index.html?tab=saved';
   }},
-  { icon: '✏️', label: 'Compose New Transmission', action: () => {
+  { icon: '☕', label: 'Start a New Charcha', action: () => {
     const composer = document.getElementById('composer-content');
     if (composer) {
       composer.focus();
@@ -27,15 +27,15 @@ const DEFAULT_COMMANDS = [
       window.location.href = 'index.html';
     }
   }},
-  { icon: '📋', label: 'Copy Profile Permalink', action: async () => {
+  { icon: '📋', label: 'Copy Profile Link', action: async () => {
     const user = api.getCurrentUser();
     if (user) {
       const url = `${window.location.origin}/profile.html?id=${user.id}`;
       await navigator.clipboard.writeText(url);
-      if (window.toast) window.toast('Profile permalink copied!', 'success');
+      if (window.toast) window.toast('Profile link copied!', 'success');
     }
   }},
-  { icon: '🚪', label: 'Log Out of Network', action: () => {
+  { icon: '🚪', label: 'Log Out of Baithak', action: () => {
     api.clearAuth();
     window.location.href = 'index.html';
   }},

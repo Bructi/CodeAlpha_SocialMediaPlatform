@@ -52,6 +52,22 @@ async function handleRegister(e) {
 if (loginForm) loginForm.addEventListener('submit', handleLogin);
 if (registerForm) registerForm.addEventListener('submit', handleRegister);
 
+// 1-Click Demo Login buttons on login.html
+document.querySelectorAll('.demo-login-btn').forEach((btn) => {
+  btn.addEventListener('click', async () => {
+    const email = btn.dataset.email;
+    if (!email) return;
+    hideError(loginError);
+    try {
+      const { user, token } = await api.login({ email, password: 'password123' });
+      api.setAuth(user, token);
+      window.location.href = 'index.html';
+    } catch (err) {
+      showError(loginError, err.message || 'Demo login failed.');
+    }
+  });
+});
+
 /* Notifications dropdown */
 let notifDropdownEl = null;
 let notifBadgeEl = null;

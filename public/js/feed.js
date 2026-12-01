@@ -13,19 +13,26 @@ const postsContainer = document.getElementById('posts-container');
 const emptyFeed = document.getElementById('empty-feed');
 const togglePollBtn = document.getElementById('toggle-poll-btn');
 const pollComposer = document.getElementById('poll-composer');
+const tabExplore = document.getElementById('tab-explore');
 const tabFeed = document.getElementById('tab-feed');
 const tabSaved = document.getElementById('tab-saved');
+const suggestionsList = document.getElementById('suggestions-list');
+const feedSearchInput = document.getElementById('feed-search-input');
+const feedSearchClear = document.getElementById('feed-search-clear');
 
 const MAX_CHARS = 280;
 let previewImageUrl = null;
-let currentTab = 'feed'; // 'feed' | 'saved'
+let currentTab = 'explore'; // 'explore' | 'feed' | 'saved'
+let activeTopic = null;
+let searchQuery = '';
+let searchDebounceTimer = null;
 
 const TECH_REACTIONS = [
-  { type: 'star', emoji: '⭐', label: 'Star' },
-  { type: 'rocket', emoji: '🚀', label: 'Rocket' },
-  { type: 'fire', emoji: '🔥', label: 'Fire' },
-  { type: 'insight', emoji: '💡', label: 'Insight' },
-  { type: 'bug', emoji: '🐛', label: 'Bug' },
+  { type: 'star', emoji: '❤️', label: 'Dil' },
+  { type: 'fire', emoji: '🔥', label: 'Kadak' },
+  { type: 'rocket', emoji: '☕', label: 'Chai' },
+  { type: 'insight', emoji: '💡', label: 'Jugaad' },
+  { type: 'bug', emoji: '🚀', label: 'Shabash' },
 ];
 
 function formatTime(iso) {
@@ -273,7 +280,7 @@ function renderComment(comment) {
   const authorName = comment.name || 'Anonymous';
   const avatarSrc = resolveAvatar(comment.avatar_url, authorName);
   el.innerHTML = `
-    <img class="comment-avatar" src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(authorName)}" onerror="this.src=window.getFallbackAvatar('${escapeHtml(authorName)}'); this.onerror=null;">
+    <img class="comment-avatar" src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(authorName)}">
     <div class="comment-body">
       <div class="comment-header">
         <span class="comment-author">${escapeHtml(authorName)}</span>
@@ -282,6 +289,12 @@ function renderComment(comment) {
       <div class="comment-content">${formatContent(comment.content)}</div>
     </div>
   `;
+  const img = el.querySelector('.comment-avatar');
+  if (img) {
+    img.addEventListener('error', () => {
+      img.src = getFallbackAvatar(authorName);
+    }, { once: true });
+  }
   return el;
 }
 
@@ -322,8 +335,11 @@ function renderPost(post, user) {
     : '';
 
   const isOwn = user && post.user_id === user.id;
-  const delBtn = isOwn
-    ? `<button class="btn btn-text btn-sm delete-post" data-id="${post.id}">Delete</button>`
+  const ownerActions = isOwn
+    ? `<div class="post-owner-actions" style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-text btn-sm edit-post" data-id="${post.id}">Edit</button>
+        <button type="button" class="btn btn-text btn-sm delete-post" data-id="${post.id}">Delete</button>
+      </div>`
     : '';
 
   const authorName = post.name || 'Anonymous';
@@ -332,16 +348,16 @@ function renderPost(post, user) {
   el.innerHTML = `
     <div class="post-header">
       <div class="avatar-wrap">
-        <img class="avatar" src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(authorName)}" onerror="this.src=window.getFallbackAvatar('${escapeHtml(authorName)}'); this.onerror=null;">
+        <img class="avatar" src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(authorName)}">
       </div>
       <div class="post-meta">
         <div class="post-author-row">
           <a href="profile.html?id=${post.user_id}" class="post-author">${escapeHtml(authorName)}</a>
-          <span class="post-role-badge">${escapeHtml(authorName.includes('Rivera') ? 'DESIGN ARCHITECT' : authorName.includes('Chen') ? 'INFRA ENGINEER' : authorName.includes('Lee') ? 'CREATIVE TECH' : 'ENGINEER')}</span>
+          <span class="post-role-badge">${escapeHtml(post.status_text || 'Baithak Creator')}</span>
         </div>
         <div class="post-time">${formatTime(post.created_at)}</div>
       </div>
-      ${delBtn}
+      ${ownerActions}
     </div>
     <div class="post-content">${formatContent(post.content)}</div>
     ${imageHtml}
@@ -353,6 +369,13 @@ function renderPost(post, user) {
     </div>
   `;
 
+  const avatarImg = el.querySelector('.avatar');
+  if (avatarImg) {
+    avatarImg.addEventListener('error', () => {
+      avatarImg.src = getFallbackAvatar(authorName);
+    }, { once: true });
+  }
+
   // Attach Poll if present
   if (post.poll) {
     el.querySelector('.post-poll-slot').appendChild(renderPollComponent(post));
@@ -363,6 +386,83 @@ function renderPost(post, user) {
   actions.appendChild(createPostActionsComponent(post, user));
 
   if (isOwn) {
+    const editBtn = el.querySelector('.edit-post');
+    const contentEl = el.querySelector('.post-content');
+    editBtn.addEventListener('click', () => {
+      if (el.querySelector('.inline-post-editor')) return;
+      contentEl.hidden = true;
+      editBtn.disabled = true;
+
+      const editor = document.createElement('div');
+      editor.className = 'inline-post-editor';
+      editor.style.marginTop = '8px';
+      editor.style.marginBottom = '10px';
+
+      const textarea = document.createElement('textarea');
+      textarea.className = 'inline-edit-textarea';
+      textarea.maxLength = MAX_CHARS;
+      textarea.rows = 3;
+      textarea.value = post.content || '';
+      textarea.style.width = '100%';
+      textarea.style.padding = '10px 12px';
+      textarea.style.borderRadius = '8px';
+      textarea.style.border = '1px solid var(--hairline-strong)';
+      textarea.style.background = 'var(--surface-2)';
+      textarea.style.color = 'var(--ink)';
+      textarea.style.fontFamily = 'var(--font-sans)';
+      textarea.style.fontSize = '0.95rem';
+      textarea.style.resize = 'vertical';
+
+      const actionsRow = document.createElement('div');
+      actionsRow.style.display = 'flex';
+      actionsRow.style.justifyContent = 'flex-end';
+      actionsRow.style.gap = '8px';
+      actionsRow.style.marginTop = '8px';
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn btn-text btn-sm';
+      cancelBtn.textContent = 'Cancel';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'btn btn-primary btn-sm';
+      saveBtn.textContent = 'Save';
+
+      const closeEditor = () => {
+        editor.remove();
+        contentEl.hidden = false;
+        editBtn.disabled = false;
+      };
+
+      cancelBtn.addEventListener('click', closeEditor);
+      saveBtn.addEventListener('click', async () => {
+        const updatedText = textarea.value.trim();
+        if (!updatedText) {
+          toast('Post content cannot be empty.', 'error');
+          return;
+        }
+        saveBtn.disabled = true;
+        try {
+          const res = await api.updatePost(post.id, updatedText);
+          post.content = (res && res.post && res.post.content) ? res.post.content : updatedText;
+          contentEl.innerHTML = formatContent(post.content);
+          closeEditor();
+          toast('Post updated.', 'success');
+        } catch (err) {
+          saveBtn.disabled = false;
+          toast(err.message || 'Could not update post.', 'error');
+        }
+      });
+
+      actionsRow.appendChild(cancelBtn);
+      actionsRow.appendChild(saveBtn);
+      editor.appendChild(textarea);
+      editor.appendChild(actionsRow);
+      contentEl.after(editor);
+      textarea.focus();
+    });
+
     const del = el.querySelector('.delete-post');
     del.addEventListener('click', async () => {
       if (!confirm('Delete this post?')) return;
@@ -392,21 +492,62 @@ function renderPost(post, user) {
 }
 
 export async function loadFeed() {
+  if (!api.getToken()) {
+    postsContainer.innerHTML = `
+      <div class="rail-card" style="text-align:center; padding:32px 24px;">
+        <h3 class="rail-title" style="font-size:1.3rem; margin-bottom:8px;">Swagat hai Baithak pe! ☕</h3>
+        <p style="color:var(--ink-muted); margin-bottom:18px;">
+          Sign in to read chai-time discussions, vote in polls, and share your updates.
+        </p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" id="quick-demo-enter" class="btn btn-primary">☕ 1-Click Demo as Aarav Sharma</button>
+          <a href="login.html" class="btn btn-outline">Sign in / Join</a>
+        </div>
+      </div>
+    `;
+    emptyFeed.hidden = true;
+    document.getElementById('quick-demo-enter')?.addEventListener('click', async () => {
+      try {
+        const { user, token } = await api.login({ email: 'aarav@baithak.in', password: 'password123' });
+        api.setAuth(user, token);
+        window.location.reload();
+      } catch (err) {
+        toast(err.message || 'Demo login failed', 'error');
+      }
+    });
+    return;
+  }
+
   try {
     let posts = [];
-    if (currentTab === 'saved') {
+    if (searchQuery) {
+      const res = await api.searchPosts(searchQuery);
+      posts = res.posts || [];
+    } else if (currentTab === 'saved') {
       const res = await api.getBookmarks();
       posts = res.posts || [];
-    } else {
+    } else if (currentTab === 'feed') {
       const res = await api.getFeed();
       posts = res.posts || [];
+    } else {
+      const res = await api.getExploreFeed();
+      posts = res.posts || [];
+    }
+
+    if (activeTopic) {
+      const q = activeTopic.toLowerCase();
+      posts = posts.filter((p) => (p.content || '').toLowerCase().includes(q));
     }
 
     postsContainer.innerHTML = '';
     if (posts.length === 0) {
-      emptyFeed.textContent = currentTab === 'saved'
-        ? 'No saved bookmarks yet. Click "☆ Save" on any transmission to store it here.'
-        : 'Your feed is empty. Follow some developers and their posts will appear here.';
+      emptyFeed.textContent = searchQuery
+        ? `No posts matching "${searchQuery}" yet.`
+        : currentTab === 'saved'
+          ? 'No saved posts yet. Click "☆ Save" on any post to bookmark it here.'
+          : activeTopic
+            ? `No posts matching "${activeTopic}" yet.`
+            : 'Abhi yahan shanti hai — follow a creator on the right or share your first post above!';
       emptyFeed.hidden = false;
       return;
     }
@@ -422,10 +563,82 @@ export async function loadFeed() {
   }
 }
 
+async function loadSuggestions() {
+  if (!suggestionsList) return;
+  if (!api.getToken()) {
+    suggestionsList.innerHTML = '<p style="font-size:0.86rem; color:var(--ink-subtle);">Sign in to discover Indian creators.</p>';
+    return;
+  }
+  try {
+    const { users } = await api.getSuggestions();
+    if (!users || users.length === 0) {
+      suggestionsList.innerHTML = '<p style="font-size:0.86rem; color:var(--ink-subtle);">You are following everyone in Baithak! 🎉</p>';
+      return;
+    }
+    suggestionsList.innerHTML = '';
+    users.forEach((u) => {
+      const row = document.createElement('div');
+      row.className = 'suggestion-item';
+
+      const info = document.createElement('a');
+      info.href = `profile.html?id=${u.id}`;
+      info.className = 'suggestion-user';
+
+      const img = document.createElement('img');
+      img.src = resolveAvatar(u.avatar_url, u.name);
+      img.alt = u.name;
+      img.onerror = () => {
+        img.src = getFallbackAvatar(u.name);
+        img.onerror = null;
+      };
+
+      const textWrap = document.createElement('div');
+      textWrap.style.minWidth = '0';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'suggestion-name';
+      nameEl.textContent = u.name;
+      const statusEl = document.createElement('span');
+      statusEl.className = 'suggestion-status';
+      statusEl.textContent = u.status_text || 'Baithak Creator';
+      textWrap.appendChild(nameEl);
+      textWrap.appendChild(statusEl);
+      info.appendChild(img);
+      info.appendChild(textWrap);
+
+      const followBtn = document.createElement('button');
+      followBtn.type = 'button';
+      followBtn.className = 'btn btn-outline btn-sm';
+      followBtn.textContent = 'Follow';
+      followBtn.addEventListener('click', async () => {
+        try {
+          await api.followUser(u.id);
+          followBtn.textContent = 'Following';
+          followBtn.disabled = true;
+          toast(`Now following ${u.name}!`, 'success');
+          if (currentTab === 'feed') loadFeed();
+        } catch (err) {
+          toast(err.message || 'Could not follow user', 'error');
+        }
+      });
+
+      row.appendChild(info);
+      row.appendChild(followBtn);
+      suggestionsList.appendChild(row);
+    });
+  } catch (err) {
+    suggestionsList.innerHTML = '<p style="font-size:0.86rem; color:var(--ink-subtle);">Could not load suggestions.</p>';
+  }
+}
+
 export function switchFeedTab(tab) {
   currentTab = tab;
+  if (tabExplore) tabExplore.classList.toggle('active', tab === 'explore');
   if (tabFeed) tabFeed.classList.toggle('active', tab === 'feed');
   if (tabSaved) tabSaved.classList.toggle('active', tab === 'saved');
+
+  document.getElementById('rail-explore')?.classList.toggle('active', tab === 'explore');
+  document.getElementById('rail-following')?.classList.toggle('active', tab === 'feed');
+  document.getElementById('rail-saved')?.classList.toggle('active', tab === 'saved');
   loadFeed();
 }
 window.switchFeedTab = switchFeedTab;
@@ -496,8 +709,50 @@ function initComposerExtras() {
     });
   }
 
+  if (tabExplore) tabExplore.addEventListener('click', () => switchFeedTab('explore'));
   if (tabFeed) tabFeed.addEventListener('click', () => switchFeedTab('feed'));
   if (tabSaved) tabSaved.addEventListener('click', () => switchFeedTab('saved'));
+
+  document.getElementById('rail-explore')?.addEventListener('click', () => switchFeedTab('explore'));
+  document.getElementById('rail-following')?.addEventListener('click', () => switchFeedTab('feed'));
+  document.getElementById('rail-saved')?.addEventListener('click', () => switchFeedTab('saved'));
+  document.getElementById('rail-profile')?.addEventListener('click', () => {
+    const user = api.getCurrentUser();
+    window.location.href = user ? `profile.html?id=${user.id}` : 'login.html';
+  });
+
+  document.querySelectorAll('.topic-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const topic = chip.dataset.topic;
+      activeTopic = activeTopic === topic ? null : topic;
+      document.querySelectorAll('.topic-chip').forEach((c) => {
+        c.style.background = c.dataset.topic === activeTopic ? 'var(--primary-soft)' : '';
+        c.style.color = c.dataset.topic === activeTopic ? 'var(--primary)' : '';
+      });
+      loadFeed();
+    });
+  });
+
+  if (feedSearchInput) {
+    feedSearchInput.addEventListener('input', () => {
+      const val = feedSearchInput.value.trim();
+      if (feedSearchClear) feedSearchClear.hidden = !val;
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        searchQuery = val;
+        loadFeed();
+      }, 250);
+    });
+  }
+
+  if (feedSearchClear && feedSearchInput) {
+    feedSearchClear.addEventListener('click', () => {
+      feedSearchInput.value = '';
+      feedSearchClear.hidden = true;
+      searchQuery = '';
+      loadFeed();
+    });
+  }
 
   // Check URL params for ?tab=saved
   const params = new URLSearchParams(window.location.search);
@@ -549,6 +804,7 @@ export function initFeed() {
   initComposerExtras();
   if (composerForm) composerForm.addEventListener('submit', handleComposer);
   loadFeed();
+  loadSuggestions();
 }
 
 if (typeof window !== 'undefined') {

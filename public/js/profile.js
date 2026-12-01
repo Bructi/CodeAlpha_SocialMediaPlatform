@@ -15,6 +15,7 @@ const metaEl = document.getElementById('profile-meta');
 const followBtn = document.getElementById('follow-btn');
 const followersCountEl = document.getElementById('followers-count');
 const followingCountEl = document.getElementById('following-count');
+const chaiScoreEl = document.getElementById('chai-score');
 const postsContainer = document.getElementById('profile-posts');
 const emptyPosts = document.getElementById('empty-posts');
 const editBioBtn = document.getElementById('edit-bio-btn');
@@ -84,6 +85,9 @@ async function loadProfile() {
     nameEl.textContent = profile.name;
     bioEl.textContent = profile.bio || 'No bio yet.';
     bioEl.style.whiteSpace = 'pre-wrap';
+    if (chaiScoreEl) {
+      chaiScoreEl.textContent = profile.chai_score ?? 0;
+    }
     if (avatarEl) {
       avatarEl.src = resolveAvatar(profile.avatar_url, profile.name);
       avatarEl.onerror = () => {
@@ -200,7 +204,7 @@ function renderPost(p) {
   el.innerHTML = `
     <div class="post-header">
       <div class="avatar-wrap">
-        <img class="avatar" src="${escapeHtml(postAvatar)}" alt="${escapeHtml(postAuthor)}" onerror="this.src=window.getFallbackAvatar('${escapeHtml(postAuthor)}'); this.onerror=null;">
+        <img class="avatar" src="${escapeHtml(postAvatar)}" alt="${escapeHtml(postAuthor)}">
       </div>
       <div class="post-meta">
         <div class="post-author">${escapeHtml(postAuthor)}</div>
@@ -214,6 +218,13 @@ function renderPost(p) {
       <span class="like-count">${p.like_count || 0} likes</span>
     </div>
   `;
+
+  const avatarImg = el.querySelector('.avatar');
+  if (avatarImg) {
+    avatarImg.addEventListener('error', () => {
+      avatarImg.src = getFallbackAvatar(postAuthor);
+    }, { once: true });
+  }
 
   if (isOwn) {
     el.querySelector('.delete-post').addEventListener('click', async () => {

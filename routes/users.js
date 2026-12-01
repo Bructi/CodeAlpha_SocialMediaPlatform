@@ -32,6 +32,20 @@ const uploadAvatar = multer({
   },
 });
 
+// Calculate a user's Chai Score: posts_count * 5 + reactions_received * 2
+function getChaiScore(userId) {
+  const postsRow = db.prepare('SELECT COUNT(*) AS count FROM posts WHERE user_id = ?').get(userId);
+  const reactionsRow = db.prepare(
+    `SELECT COUNT(*) AS count
+     FROM post_likes pl
+     JOIN posts p ON p.id = pl.post_id
+     WHERE p.user_id = ?`
+  ).get(userId);
+  const postsCount = postsRow ? postsRow.count : 0;
+  const reactionsReceived = reactionsRow ? reactionsRow.count : 0;
+  return postsCount * 5 + reactionsReceived * 2;
+}
+
 // Get the authenticated user's own profile
 router.get('/me/profile', authenticateToken, (req, res) => {
   try {
@@ -43,7 +57,7 @@ router.get('/me/profile', authenticateToken, (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    res.json({ user });
+    res.json({ user: { ...user, chai_score: getChaiScore(user.id) } });
   } catch (err) {
     console.error('Get profile error:', err);
     res.status(500).json({ error: 'Internal server error' });
@@ -127,6 +141,28 @@ router.get('/search', authenticateToken, (req, res) => {
   }
 });
 
+// Suggested creators to follow (excluding current user & already followed)
+router.get('/suggestions', authenticateToken, (req, res) => {
+  try {
+    const users = db.prepare(
+      `SELECT u.id, u.name, u.email, u.bio, u.avatar_url, u.status_text, u.tech_stack,
+              (SELECT COUNT(*) FROM followers f WHERE f.following_id = u.id) AS followers_count
+       FROM users u
+       WHERE u.id <> ?
+         AND u.id NOT IN (
+           SELECT following_id FROM followers WHERE follower_id = ?
+         )
+       ORDER BY followers_count DESC, u.id ASC
+       LIMIT 5`
+    ).all(req.user.id, req.user.id);
+
+    res.json({ users });
+  } catch (err) {
+    console.error('Suggestions error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // Get a user's profile by id
 router.get('/:id', (req, res) => {
   try {
@@ -138,7 +174,7 @@ router.get('/:id', (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    res.json({ user });
+    res.json({ user: { ...user, chai_score: getChaiScore(user.id) } });
   } catch (err) {
     console.error('Get user error:', err);
     res.status(500).json({ error: 'Internal server error' });

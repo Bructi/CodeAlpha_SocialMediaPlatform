@@ -1,16 +1,35 @@
 'use strict';
 const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
 const BASE_URL = process.env.QA_BASE_URL || 'http://localhost:3000';
-const DEMO_DIR = path.join(__dirname, 'demo-output');
+const DEMO_DIR = __dirname;
 if (!fs.existsSync(DEMO_DIR)) {
   fs.mkdirSync(DEMO_DIR, { recursive: true });
 }
-const OUTPUT_NAME = 'Social-App-Showcase.webm';
+const OUTPUT_WEBM = 'Social-App-Showcase.webm';
+const OUTPUT_MP4 = 'Social-App-Showcase.mp4';
 const REHEARSAL = process.argv.includes('--rehearse');
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+
+async function launchBrowser() {
+  if (fs.existsSync(CHROME_PATH)) {
+    console.log('Launching system Chrome:', CHROME_PATH);
+    return chromium.launch({ headless: true, executablePath: CHROME_PATH });
+  }
+  for (const channel of ['chrome', 'msedge']) {
+    try {
+      console.log(`CHROME_PATH missing, trying channel: ${channel}`);
+      return await chromium.launch({ headless: true, channel });
+    } catch (err) {
+      console.warn(`Channel ${channel} unavailable: ${err.message}`);
+    }
+  }
+  console.log('Falling back to bundled Playwright Chromium');
+  return chromium.launch({ headless: true });
+}
 
 async function injectCursor(page) {
   await page.evaluate(() => {
@@ -18,7 +37,7 @@ async function injectCursor(page) {
     const cursor = document.createElement('div');
     cursor.id = 'demo-cursor';
     cursor.innerHTML = `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M5 3L19 12L12 13L9 20L5 3Z" fill="#4f46e5" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M5 3L19 12L12 13L9 20L5 3Z" fill="#c2410c" stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
     </svg>`;
     cursor.style.cssText = `
       position: fixed; z-index: 999999; pointer-events: none;
@@ -44,11 +63,11 @@ async function injectSubtitleBar(page) {
     bar.style.cssText = `
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
       z-index: 999998; text-align: center; padding: 10px 22px;
-      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(28, 25, 23, 0.92); backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(251, 146, 60, 0.4);
       border-radius: 9999px;
-      color: #ffffff; font-family: 'Inter', -apple-system, sans-serif;
+      color: #fffbeb; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
       font-size: 15px; font-weight: 600; letter-spacing: 0.2px;
       transition: all 0.35s ease;
       pointer-events: none; opacity: 0;
@@ -71,7 +90,7 @@ async function showSubtitle(page, text) {
       bar.style.transform = 'translateX(-50%) translateY(10px)';
     }
   }, text);
-  if (text) await page.waitForTimeout(1000);
+  if (text) await page.waitForTimeout(900);
 }
 
 async function moveAndClick(page, locator, label, opts = {}) {
@@ -88,7 +107,7 @@ async function moveAndClick(page, locator, label, opts = {}) {
     const box = await el.boundingBox();
     if (box) {
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
-      await page.waitForTimeout(400);
+      await page.waitForTimeout(350);
     }
     await el.click(clickOpts);
   } catch (e) {
@@ -99,28 +118,22 @@ async function moveAndClick(page, locator, label, opts = {}) {
   return true;
 }
 
-async function typeSlowly(page, locator, text, label, charDelay = 35) {
+async function typeSlowly(page, locator, text, label, charDelay = 30) {
   const el = typeof locator === 'string' ? page.locator(locator).first() : locator;
   const visible = await el.isVisible().catch(() => false);
   if (!visible) {
     console.error(`WARNING: typeSlowly skipped - "${label}" not visible`);
     return false;
   }
-  await moveAndClick(page, el, label, { postClickDelay: 300 });
+  await moveAndClick(page, el, label, { postClickDelay: 250 });
   await el.fill('');
   await el.pressSequentially(text, { delay: charDelay });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(500);
   return true;
 }
 
 (async () => {
-  const launchOptions = {
-    headless: true,
-    executablePath: fs.existsSync(CHROME_PATH) ? CHROME_PATH : undefined
-  };
-
-  console.log('Launching browser with config:', launchOptions);
-  const browser = await chromium.launch(launchOptions);
+  const browser = await launchBrowser();
 
   if (REHEARSAL) {
     console.log('--- RUNNING REHEARSAL CHECK ---');
@@ -145,80 +158,115 @@ async function typeSlowly(page, locator, text, label, charDelay = 35) {
   const page = await context.newPage();
 
   try {
-    console.log('Starting Recording Flow...');
+    console.log('Starting Baithak Recording Flow...');
 
-    // 1. Visit Login Page & Authenticate
+    // 1. Login Page + 1-Click Demo Login as Aarav Sharma
     await page.goto(`${BASE_URL}/login.html`, { waitUntil: 'networkidle' });
     await injectCursor(page);
     await injectSubtitleBar(page);
 
-    await showSubtitle(page, '⚡ Welcome to Social. — The Developer Platform');
-    await page.waitForTimeout(1400);
+    await showSubtitle(page, '☕ Welcome to Baithak (बैठक) — Golden-Hour Indian Community');
+    await page.waitForTimeout(1200);
 
-    await showSubtitle(page, 'Step 1: Secure Developer Authentication');
-    await typeSlowly(page, '#login-email', 'alex@example.com', 'Login Email', 30);
-    await typeSlowly(page, '#login-password', 'password123', 'Login Password', 30);
-    await moveAndClick(page, 'button[type="submit"]', 'Authenticate Button', { postClickDelay: 2000 });
+    await showSubtitle(page, 'Step 1: 1-Click Demo Login as Aarav Sharma');
+    const aaravBtn = page.locator('.demo-login-btn[data-email="aarav@baithak.in"]');
+    await moveAndClick(page, aaravBtn, '1-Click Demo Login (Aarav Sharma)', { postClickDelay: 500 });
+    await page.waitForURL('**/index.html', { timeout: 10000 }).catch(() => {});
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(1000);
 
-    // 2. Feed Overview
+    // 2. Golden-Hour 3-Column Sabka Feed Scroll
     await injectCursor(page);
     await injectSubtitleBar(page);
-    await showSubtitle(page, 'Step 2: Clean Light-Mode Developer Feed');
-    await page.waitForTimeout(1500);
+    await showSubtitle(page, 'Step 2: Golden-Hour 3-Column Sabka Feed');
+    await page.waitForTimeout(1200);
 
-    // Pan Feed
-    await page.evaluate(() => window.scrollTo({ top: 350, behavior: 'smooth' }));
+    await page.evaluate(() => window.scrollTo({ top: 420, behavior: 'smooth' }));
     await page.waitForTimeout(1800);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
     await page.waitForTimeout(1200);
 
-    // 3. Command Palette (Ctrl+K or Search Pill)
-    await showSubtitle(page, 'Step 3: Raycast-Style Command Palette (Ctrl+K)');
+    // 3. Ctrl+K Spotlight Search
+    await showSubtitle(page, 'Step 3: Quick Spotlight Search (Ctrl+K)');
     await page.keyboard.press('Control+k');
-    await page.waitForTimeout(1200);
-    await page.keyboard.type('alex', { delay: 60 });
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(900);
+    const paletteInput = page.locator('.palette-input');
+    if (await paletteInput.isVisible().catch(() => false)) {
+      await paletteInput.pressSequentially('priya', { delay: 65 });
+      await page.waitForTimeout(1200);
+    }
     await page.keyboard.press('Escape');
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(900);
 
-    // 4. Interactive Poll Composer
-    await showSubtitle(page, 'Step 4: Real-time Developer Polls & Code Sharing');
-    await moveAndClick(page, '#toggle-poll-btn', 'Toggle Poll Button', { postClickDelay: 800 });
-    await typeSlowly(page, '#composer-content', 'Which runtime do you deploy to edge lambdas in 2026? 🚀', 'Post Content', 25);
-    await typeSlowly(page, '#poll-question', 'Primary Production Runtime', 'Poll Question', 25);
-    await typeSlowly(page, '#poll-opt-1', 'Node.js 22+ LTS', 'Option 1', 25);
-    await typeSlowly(page, '#poll-opt-2', 'Bun / Deno Edge', 'Option 2', 25);
-    await typeSlowly(page, '#poll-opt-3', 'Rust / WebAssembly', 'Option 3', 25);
-    await moveAndClick(page, 'button[type="submit"]', 'Deploy Post Button', { postClickDelay: 2500 });
+    // 4. Creating a Chai-Time Poll & Posting
+    await showSubtitle(page, 'Step 4: Creating a Chai-Time Poll & Charcha');
+    await moveAndClick(page, '#toggle-poll-btn', 'Add Poll Button', { postClickDelay: 700 });
+    await typeSlowly(
+      page,
+      '#composer-content',
+      'Shaam ki chai ke saath ek quick poll — what fuels your evening code sprint? ☕',
+      'Composer Content',
+      22
+    );
+    await typeSlowly(page, '#poll-question', 'Chai ya Filter Kaapi?', 'Poll Question', 25);
+    await typeSlowly(page, '#poll-opt-1', 'Masala Chai ☕', 'Poll Option 1', 25);
+    await typeSlowly(page, '#poll-opt-2', 'Filter Kaapi 🌅', 'Poll Option 2', 25);
+    await typeSlowly(page, '#poll-opt-3', 'Nimbu Paani ✨', 'Poll Option 3', 25);
+    await moveAndClick(page, '#composer-form button[type="submit"]', 'Post to Baithak', { postClickDelay: 2200 });
 
-    // 5. Multi-Emoji Reactions & Interactive Vote
-    await showSubtitle(page, 'Step 5: Multi-Emoji Tech Reactions & Instant Voting');
+    // 5. Voting & Clicking Indian Reactions (.reaction-pill)
+    await showSubtitle(page, 'Step 5: Live Poll Voting & Indian Reactions');
     const firstPollBtn = page.locator('.poll-option-btn').first();
     if (await firstPollBtn.isVisible().catch(() => false)) {
-      await moveAndClick(page, firstPollBtn, 'Vote on First Option', { postClickDelay: 1500 });
+      await moveAndClick(page, firstPollBtn, 'Vote on First Poll Option', { postClickDelay: 1400 });
     }
-    const reactionBtn = page.locator('.reaction-btn').first();
-    if (await reactionBtn.isVisible().catch(() => false)) {
-      await moveAndClick(page, reactionBtn, 'React with Emoji', { postClickDelay: 1200 });
+    const reactionPill = page.locator('.reaction-pill').first();
+    if (await reactionPill.isVisible().catch(() => false)) {
+      await moveAndClick(page, reactionPill, 'Click Indian Reaction Pill', { postClickDelay: 1200 });
     }
 
-    // 6. Navigate to Developer Profile
-    await showSubtitle(page, 'Step 6: Rich Developer Profile & GitHub-Style Heatmap');
-    await moveAndClick(page, '#nav-user', 'Profile Navigation', { postClickDelay: 2000 });
+    // 6. Following a Creator in Right Rail
+    await showSubtitle(page, 'Step 6: Following a Creator in the Right Rail');
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    await page.waitForTimeout(600);
+    const followCreatorBtn = page.locator('#suggestions-list .suggestion-item button', { hasText: 'Follow' }).first();
+    if (await followCreatorBtn.isVisible().catch(() => false)) {
+      await moveAndClick(page, followCreatorBtn, 'Follow Creator in Right Rail', { postClickDelay: 1400 });
+    }
+
+    // 7. Viewing Aarav's Profile & 30-Day Heatmap
+    await showSubtitle(page, "Step 7: Viewing Aarav's Profile & 30-Day Heatmap");
+    const railProfile = page.locator('#rail-profile');
+    if (await railProfile.isVisible().catch(() => false)) {
+      await moveAndClick(page, railProfile, 'My Profile (Left Rail)', { postClickDelay: 500 });
+    } else {
+      await moveAndClick(page, '#nav-my-profile', 'My Profile (Header)', { postClickDelay: 500 });
+    }
+    await page.waitForURL('**/profile.html*', { timeout: 10000 }).catch(() => {});
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(1000);
+
     await injectCursor(page);
     await injectSubtitleBar(page);
+    await showSubtitle(page, "Aarav Sharma's Profile — Chai Score & 30-Day Heatmap");
 
-    await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'smooth' }));
-    await page.waitForTimeout(2000);
+    const heatmapGrid = page.locator('#heatmap-grid');
+    if (await heatmapGrid.isVisible().catch(() => false)) {
+      await heatmapGrid.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1800);
+    } else {
+      await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'smooth' }));
+      await page.waitForTimeout(1800);
+    }
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
-    await page.waitForTimeout(1400);
+    await page.waitForTimeout(1200);
 
-    // 7. Conclusion / Wrap up
-    await showSubtitle(page, '✨ Built with Node.js, Express, SQLite & Modern UI');
-    await page.waitForTimeout(2500);
+    // Wrap up
+    await showSubtitle(page, '🌅 Baithak (बैठक) — Chai, Charcha & Code');
+    await page.waitForTimeout(2200);
     await showSubtitle(page, '');
 
-    console.log('Recording sequence completed successfully!');
+    console.log('Baithak recording sequence completed successfully!');
   } catch (err) {
     console.error('DEMO ERROR:', err);
   } finally {
@@ -226,12 +274,26 @@ async function typeSlowly(page, locator, text, label, charDelay = 35) {
     const video = page.video();
     if (video) {
       const src = await video.path();
-      const dest = path.join(DEMO_DIR, OUTPUT_NAME);
+      const webmDest = path.join(DEMO_DIR, OUTPUT_WEBM);
+      const mp4Dest = path.join(DEMO_DIR, OUTPUT_MP4);
       try {
-        fs.copyFileSync(src, dest);
-        console.log('Demo video successfully saved to:', dest);
+        fs.copyFileSync(src, webmDest);
+        console.log('Demo video saved to:', webmDest);
+        if (path.resolve(src) !== path.resolve(webmDest)) {
+          fs.unlinkSync(src);
+        }
+        try {
+          execFileSync(
+            'ffmpeg',
+            ['-y', '-i', webmDest, '-c:v', 'libx264', '-preset', 'fast', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4Dest],
+            { stdio: 'inherit' }
+          );
+          console.log('Demo MP4 converted and saved to:', mp4Dest);
+        } catch (ffErr) {
+          console.warn('ffmpeg conversion skipped or failed:', ffErr.message);
+        }
       } catch (e) {
-        console.error('Failed to copy video to output name:', e.message);
+        console.error('Failed to save video output:', e.message);
       }
     }
     await browser.close();

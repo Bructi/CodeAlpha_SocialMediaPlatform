@@ -3,57 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Join — Social</title>
+  <title>Join — Baithak (बैठक)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="scaffold">
   <header class="site-header">
     <div class="wrap header-inner">
-      <a href="index.html" class="brand">Social<span class="accent">.</span><span class="brand-badge">TECH</span></a>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">बै</span>
+        <span>Baithak</span>
+        <span class="brand-sub">India</span>
+      </a>
       <nav class="nav">
         <a href="login.html" id="nav-login">Log in</a>
-        <a href="index.html" id="nav-feed" class="btn-text">Feed</a>
+        <a href="index.html" id="nav-feed">Home</a>
       </nav>
     </div>
   </header>
 
   <main class="main wrap">
-    <div class="auth-card">
-      <h1>// INITIALIZE ACCOUNT</h1>
-      <p class="subtitle">Join the developer network in seconds.</p>
+    <div class="auth-split">
+      <div class="auth-showcase">
+        <span class="sunset-greeting">✨ Nayi Shuruwat • Join free</span>
+        <h2>Your corner of India’s builder community.</h2>
+        <p>Share code snippets, run chai-time polls, and connect with thoughtful creators from Bengaluru to Jaipur.</p>
+      </div>
 
-      <form id="register-form">
-        <div class="form-group">
-          <label for="register-name">Display Name</label>
-          <input type="text" id="register-name" name="name" required placeholder="Alex Rivera">
-        </div>
-        <div class="form-group">
-          <label for="register-email">Developer Email</label>
-          <input type="email" id="register-email" name="email" required placeholder="alex@example.com">
-        </div>
-        <div class="form-group">
-          <label for="register-password">Password (min 6 characters)</label>
-          <input type="password" id="register-password" name="password" required placeholder="••••••••">
-        </div>
-        <p id="register-error" hidden style="color: var(--danger); font-size: 0.875rem; margin-bottom: 12px;"></p>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">Create Account ↵</button>
-        </div>
-      </form>
+      <div class="auth-card">
+        <h1>Create your account</h1>
+        <p class="subtitle">Takes 15 seconds — no clutter, just community.</p>
 
-      <div class="auth-switch">
-        Already registered? <a href="login.html">Log in</a>
+        <form id="register-form">
+          <div class="form-group">
+            <label for="register-name">Full Name</label>
+            <input type="text" id="register-name" name="name" required placeholder="e.g. Meera Joshi">
+          </div>
+          <div class="form-group">
+            <label for="register-email">Email Address</label>
+            <input type="email" id="register-email" name="email" required placeholder="meera@baithak.in">
+          </div>
+          <div class="form-group">
+            <label for="register-password">Password (min 6 characters)</label>
+            <input type="password" id="register-password" name="password" required placeholder="••••••••">
+          </div>
+          <p id="register-error" hidden style="color: var(--danger); font-size: 0.875rem; margin-bottom: 12px;"></p>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Join Baithak ↵</button>
+        </form>
+
+        <div class="auth-switch">
+          Already have an account? <a href="login.html">Log in</a>
+        </div>
       </div>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>Social.</span>
-      <span>Modern Developer Community</span>
+      <span>Baithak (बैठक) — Made with ☕ in India</span>
+      <span>Golden-Hour Community</span>
     </div>
   </footer>
 

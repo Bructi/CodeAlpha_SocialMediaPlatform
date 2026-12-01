@@ -1,28 +1,30 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Profile — Social</title>
+  <title>Profile — Baithak (बैठक)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body class="scaffold">
   <header class="site-header">
     <div class="wrap header-inner">
-      <a href="index.html" class="brand">Social<span class="accent">.</span><span class="brand-badge">TECH</span></a>
+      <a href="index.html" class="brand">
+        <span class="brand-mark">बै</span>
+        <span>Baithak</span>
+        <span class="brand-sub">India</span>
+      </a>
       <nav class="nav">
-        <a href="index.html" id="nav-feed">Feed</a>
-        <a href="#" id="nav-my-profile" hidden>Your profile</a>
+        <a href="index.html" id="nav-feed">Home</a>
+        <a href="#" id="nav-my-profile" hidden>Profile</a>
         <span id="nav-user" hidden></span>
         <a href="login.html" id="nav-login">Log in</a>
-        <a href="register.html" id="nav-register">Join</a>
+        <a href="register.html" id="nav-register" class="nav-cta">Join Baithak</a>
         <button id="nav-logout" hidden>Log out</button>
       </nav>
     </div>
@@ -31,7 +33,7 @@
   <main class="main wrap">
     <div class="profile-cover"></div>
     <div class="profile-avatar-wrap">
-      <img id="profile-avatar" class="profile-avatar" alt="">
+      <img id="profile-avatar" class="profile-avatar" alt="Creator avatar">
       <input type="file" id="avatar-upload" accept="image/*" style="display:none;">
       <label for="avatar-upload" class="btn btn-text btn-sm" id="change-avatar-btn">Edit photo</label>
     </div>
@@ -39,7 +41,7 @@
     <div class="profile-grid">
       <div class="profile-col">
         <div class="profile-header">
-          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
             <h1 id="profile-name" class="profile-name">Loading…</h1>
             <span id="profile-status" class="user-status-badge" hidden></span>
           </div>
@@ -51,8 +53,8 @@
         <div class="profile-actions">
           <button id="follow-btn" class="btn btn-primary" hidden>Follow</button>
           <button id="edit-bio-btn" class="btn btn-outline btn-sm" hidden>Edit bio</button>
-          <button id="edit-stack-btn" class="btn btn-outline btn-sm" hidden>Tech Stack</button>
-          <button id="edit-status-btn" class="btn btn-outline btn-sm" hidden>Status</button>
+          <button id="edit-stack-btn" class="btn btn-outline btn-sm" hidden>Skills &amp; Stack</button>
+          <button id="edit-status-btn" class="btn btn-outline btn-sm" hidden>Set Status</button>
         </div>
 
         <div class="profile-stats">
@@ -64,11 +66,15 @@
             <span class="number" id="following-count">0</span>
             <span class="label">Following</span>
           </div>
+          <div class="profile-stat">
+            <span class="number" id="chai-score">0</span>
+            <span class="label">☕ Chai Score</span>
+          </div>
         </div>
 
         <div class="heatmap-card">
           <div class="heatmap-header">
-            <span>// 30-DAY ACTIVITY TELEMETRY</span>
+            <span>30-Day Activity</span>
             <span id="heatmap-total">0 contributions</span>
           </div>
           <div class="heatmap-grid" id="heatmap-grid"></div>
@@ -77,16 +83,15 @@
         <h2 class="section-title">Posts</h2>
         <div id="profile-posts"></div>
         <p id="empty-posts" class="empty-state" hidden>
-          No posts yet. Be the first to share something.
+          No posts yet. Share your first thought on Baithak!
         </p>
       </div>
 
       <aside class="profile-col">
-        <div class="bio-editor-card" id="bio-editor" hidden
-          style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 16px;">
-          <label class="form-group" style="margin-bottom: 8px;">
-            <span style="font-size:0.875rem; font-weight:600; color: var(--text);">Bio</span>
-            <textarea id="bio-text" rows="3" style="width:100%; font-family:inherit;"></textarea>
+        <div class="rail-card" id="bio-editor" hidden>
+          <label class="form-group" style="margin-bottom: 10px;">
+            <span>Bio</span>
+            <textarea id="bio-text" rows="4"></textarea>
           </label>
           <div style="display:flex; gap:8px; justify-content:flex-end;">
             <button type="button" id="cancel-bio-btn" class="btn btn-text btn-sm">Cancel</button>
@@ -99,13 +104,12 @@
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>Social.</span>
-      <span>Modern Developer Community</span>
+      <span>Baithak (बैठक) — Made with ☕ in India</span>
+      <span>Golden-Hour Community</span>
     </div>
   </footer>
 
   <script type="module" src="js/auth.js"></script>
   <script type="module" src="js/profile.js"></script>
 </body>
-
 </html>

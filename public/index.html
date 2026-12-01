@@ -3,73 +3,142 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Feed — Social</title>
+  <title>Baithak (बैठक) — Chai, Charcha &amp; Code</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="scaffold">
   <header class="site-header">
     <div class="wrap header-inner">
-      <a href="index.html" class="masthead">Social<span class="accent">.</span><span class="brand-badge">TECH</span></a>
+      <a href="index.html" class="masthead">
+        <span class="brand-mark">बै</span>
+        <span>Baithak</span>
+        <span class="brand-sub">India</span>
+      </a>
       <nav class="nav">
         <form id="search-form" class="search-form" style="display:none;">
-          <input type="text" id="search-input" placeholder="Search builders…" class="search-input">
+          <input type="text" id="search-input" placeholder="Search creators… (Ctrl+K)" class="search-input">
         </form>
-        <a href="index.html" id="nav-feed">Feed</a>
-        <a href="#" id="nav-my-profile" hidden>Your profile</a>
-        <a href="#" id="nav-notifications" class="btn-icon" title="Notifications" style="position:relative;">
+        <a href="index.html" id="nav-feed">Home</a>
+        <a href="#" id="nav-my-profile" hidden>Profile</a>
+        <a href="#" id="nav-notifications" class="btn-icon" title="Notifications">
           🔔
           <span id="notif-badge" class="notif-badge" hidden>0</span>
         </a>
         <span id="nav-user" hidden></span>
         <a href="login.html" id="nav-login">Log in</a>
-        <a href="register.html" id="nav-register">Join</a>
+        <a href="register.html" id="nav-register" class="nav-cta">Join Baithak</a>
         <button id="nav-logout" hidden>Log out</button>
       </nav>
     </div>
   </header>
 
   <main class="main wrap">
-    <section class="hero">
-      <h2>Transmit / Broadcast</h2>
-      <form id="composer-form" class="composer">
-        <textarea id="composer-content" placeholder="Share technical updates, code discoveries, or build logs…" required></textarea>
-        <input type="file" id="composer-image" accept="image/*" style="display:none;">
-        <div style="display:flex; gap:8px; margin-top:8px;">
-          <button type="button" class="btn btn-text btn-sm" id="add-image-btn">+ Attach image</button>
-          <button type="button" class="btn btn-text btn-sm" id="toggle-poll-btn">📊 Create poll</button>
-        </div>
-        <div id="poll-composer" class="poll-composer-panel" hidden>
-          <input type="text" id="poll-question" placeholder="Poll question (e.g. What is your go-to backend language?)">
-          <input type="text" id="poll-opt-1" placeholder="Option 1 (e.g. TypeScript / Node)">
-          <input type="text" id="poll-opt-2" placeholder="Option 2 (e.g. Go / Rust)">
-          <input type="text" id="poll-opt-3" placeholder="Option 3 (e.g. Python) [optional]">
-        </div>
-        <div id="image-preview"></div>
-        <div class="composer-actions">
-          <span id="char-count" class="char-count">280 characters left</span>
-          <button type="submit" class="btn btn-primary">Deploy Post ↵</button>
-        </div>
-      </form>
-    </section>
+    <div class="app-shell">
+      <!-- Left Navigation & Topics Rail -->
+      <aside class="left-rail">
+        <div class="rail-sticky">
+          <div class="rail-card">
+            <h3 class="rail-title">Baithak Spaces</h3>
+            <div class="rail-nav">
+              <button type="button" class="rail-link active" id="rail-explore">🌅 Sabka Feed</button>
+              <button type="button" class="rail-link" id="rail-following">🤝 Following</button>
+              <button type="button" class="rail-link" id="rail-saved">🔖 Saved Posts</button>
+              <button type="button" class="rail-link" id="rail-profile">👤 My Profile</button>
+            </div>
+          </div>
 
-    <div class="feed-tabs-nav">
-      <button type="button" class="feed-tab-btn active" id="tab-feed">⚡ Transmissions Feed</button>
-      <button type="button" class="feed-tab-btn" id="tab-saved">🔖 Saved Bookmarks</button>
+          <div class="rail-card">
+            <h3 class="rail-title">Chai-Time Topics</h3>
+            <div class="topic-list">
+              <button type="button" class="topic-chip" data-topic="Chai">☕ Chai &amp; Code</button>
+              <button type="button" class="topic-chip" data-topic="Bengaluru">🌆 Bengaluru</button>
+              <button type="button" class="topic-chip" data-topic="Design">🎨 Golden UI</button>
+              <button type="button" class="topic-chip" data-topic="SQLite">⚡ SQLite</button>
+              <button type="button" class="topic-chip" data-topic="Jaipur">✨ Journaling</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Main Feed -->
+      <section class="center-feed">
+        <div class="sunset-banner">
+          <div class="sunset-banner-content">
+            <span class="sunset-greeting">☕ Namaste • Shaam ki Baithak</span>
+            <h1>Chai ke saath dil ki baatein, aur code ki kahani.</h1>
+            <p>Share your evening build logs, design sketches, or a quick poll with builders across India.</p>
+          </div>
+        </div>
+
+        <section class="composer-card">
+          <h2>Start a Charcha</h2>
+          <form id="composer-form" class="composer">
+            <textarea id="composer-content" placeholder="Kya chal raha hai? Share an update, code snippet, or sunset thought…"></textarea>
+            <input type="file" id="composer-image" accept="image/*" style="display:none;">
+            <div class="composer-tools">
+              <button type="button" class="btn btn-text btn-sm" id="add-image-btn">📷 Add Photo</button>
+              <button type="button" class="btn btn-text btn-sm" id="toggle-poll-btn">📊 Add Poll</button>
+            </div>
+            <div id="poll-composer" class="poll-composer-panel" hidden>
+              <input type="text" id="poll-question" placeholder="Poll question (e.g. Chai ya Filter Kaapi?)">
+              <input type="text" id="poll-opt-1" placeholder="Option 1">
+              <input type="text" id="poll-opt-2" placeholder="Option 2">
+              <input type="text" id="poll-opt-3" placeholder="Option 3 (optional)">
+            </div>
+            <div id="image-preview"></div>
+            <div class="composer-actions">
+              <span id="char-count" class="char-count">280 characters left</span>
+              <button type="submit" class="btn btn-primary">Post to Baithak ↵</button>
+            </div>
+          </form>
+        </section>
+
+        <div class="feed-search-bar" style="display:flex; gap:8px; align-items:center; margin-bottom:14px;">
+          <input type="search" id="feed-search-input" placeholder="Search posts, topics, or creators…" aria-label="Search posts" style="flex:1; padding:10px 16px; border-radius:var(--radius-full); border:1px solid var(--hairline); background:var(--surface-1); color:var(--ink); font-family:var(--font-sans); font-size:0.9rem;">
+          <button type="button" id="feed-search-clear" class="btn btn-text btn-sm" hidden>Clear</button>
+        </div>
+
+        <div class="feed-tabs-nav">
+          <button type="button" class="feed-tab-btn active" id="tab-explore">🌅 Sabka Feed</button>
+          <button type="button" class="feed-tab-btn" id="tab-feed">🤝 Following</button>
+          <button type="button" class="feed-tab-btn" id="tab-saved">🔖 Saved</button>
+        </div>
+
+        <section id="posts-container"></section>
+        <p id="empty-feed" class="empty-state" hidden>
+          Abhi yahan shanti hai — follow a creator on the right or share your first post above!
+        </p>
+      </section>
+
+      <!-- Right Discovery Rail -->
+      <aside class="right-rail">
+        <div class="rail-sticky">
+          <div class="rail-card">
+            <h3 class="rail-title">Creators to Follow</h3>
+            <div id="suggestions-list">
+              <p style="font-size:0.86rem; color:var(--ink-subtle);">Loading creators…</p>
+            </div>
+          </div>
+
+          <div class="twilight-tip-card">
+            <h3>Quick Spotlight</h3>
+            <p>Jump to any profile, saved post, or composer in one keystroke.</p>
+            <span class="kbd-badge">Ctrl + K</span>
+          </div>
+        </div>
+      </aside>
     </div>
-
-    <section id="posts-container"></section>
-    <p id="empty-feed" class="empty-state" hidden>
-      Your feed is empty. Follow some developers and their posts will appear here.
-    </p>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>Social.</span>
-      <span>Modern Developer Community</span>
+      <span>Baithak (बैठक) — Made with ☕ in India</span>
+      <span>Golden-Hour Community</span>
     </div>
   </footer>
 

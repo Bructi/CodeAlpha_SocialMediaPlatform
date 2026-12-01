@@ -68,6 +68,7 @@ export const api = {
   /* Users */
   getUser: (id) => request(`/api/users/${id}`),
   getProfile: () => request('/api/users/me/profile'),
+  getSuggestions: () => request('/api/users/suggestions'),
   followUser: (id) => request(`/api/users/${id}/follow`, { method: 'POST' }),
   unfollowUser: (id) => request(`/api/users/${id}/follow`, { method: 'DELETE' }),
   getFollowers: (id) => request(`/api/users/${id}/followers`),
@@ -76,10 +77,13 @@ export const api = {
   searchUsers: (q) => request(`/api/users/search?q=${encodeURIComponent(q)}`),
 
   /* Posts */
+  getExploreFeed: () => request('/api/posts/explore'),
   getFeed: () => request('/api/posts/feed'),
   createPost: (data) => request('/api/posts', { method: 'POST', body: data }),
   getPost: (id) => request(`/api/posts/${id}`),
   getUserPosts: (userId) => request(`/api/posts/user/${userId}`),
+  updatePost: (id, content) => request(`/api/posts/${id}`, { method: 'PATCH', body: { content } }),
+  searchPosts: (q) => request(`/api/posts/search?q=${encodeURIComponent(q)}`),
   deletePost: (id) => request(`/api/posts/${id}`, { method: 'DELETE' }),
 
   /* Comments */

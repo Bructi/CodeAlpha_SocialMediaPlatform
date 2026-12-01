@@ -1,0 +1,73 @@
+/* Hallmark Design Tokens — Baithak Golden-Hour & Twilight System
+ * Derived from the sunset-window artwork & warm editorial craft.
+ */
+
+:root {
+  /* Warm Paper & Sunlit Surfaces */
+  --canvas: #fdf7ee;
+  --canvas-subtle: #f6ead9;
+  --surface-1: #fffcf7;
+  --surface-2: #f9efe1;
+  --surface-3: #f2e2cd;
+  --surface-hover: #efe0cb;
+
+  /* Twilight Sky Surfaces (from top of sunset-window) */
+  --surface-twilight: #131b2e;
+  --surface-twilight-soft: #1e2942;
+  --surface-twilight-border: rgba(255, 224, 178, 0.16);
+
+  /* Borders & Hairlines */
+  --hairline: #eadbc8;
+  --hairline-soft: #f2e7d8;
+  --hairline-strong: #d7bfa2;
+  --hairline-focus: rgba(224, 90, 27, 0.35);
+
+  /* Typography Colors */
+  --ink: #261912;
+  --ink-muted: #523e31;
+  --ink-subtle: #7d6757;
+  --ink-tertiary: #a28c7b;
+  --ink-on-twilight: #fff8ee;
+  --ink-on-twilight-muted: #d9c8b4;
+
+  /* Kesar Saffron & Golden Hour Accents */
+  --primary: #e05a1b;
+  --primary-hover: #c2470f;
+  --primary-focus: #9a3412;
+  --primary-soft: rgba(224, 90, 27, 0.10);
+  --primary-glow: 0 6px 20px rgba(224, 90, 27, 0.24);
+
+  --gold: #d97706;
+  --gold-bright: #f59e0b;
+  --gold-soft: rgba(245, 158, 11, 0.14);
+
+  --accent-emerald: #15803d;
+  --accent-emerald-soft: rgba(21, 128, 61, 0.10);
+  --accent-indigo: #3730a3;
+  --accent-indigo-soft: rgba(55, 48, 163, 0.08);
+
+  --danger: #be123c;
+  --danger-hover: #9f1239;
+  --danger-soft: rgba(190, 18, 60, 0.09);
+
+  /* Layout & Radii */
+  --max-width: 1180px;
+  --feed-width: 640px;
+  --header-height: 64px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(38, 25, 18, 0.05);
+  --shadow-card: 0 2px 6px rgba(38, 25, 18, 0.04), 0 12px 28px -8px rgba(120, 65, 25, 0.08);
+  --shadow-elevated: 0 24px 48px -12px rgba(19, 27, 46, 0.24), 0 2px 6px rgba(38, 25, 18, 0.08);
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+}
